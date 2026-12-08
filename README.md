@@ -43,15 +43,18 @@ buy EURUSD @ 1.08
   - quantity: long
   - instrument: String (uppercase)
   - price: BigDecimal (exact decimals)
-- **Logic:** MessageParser.parse(message) → Trade, or an error
+- **Logic:** ParseService.parse(message) → Trade, or an error
   1. Replace "@" with " at ", then split by spaces.
   2. Validate the structure (5 parts, in the order above).
   3. If valid, convert:
      - side → "BUY" / "SELL"
      - quantity → full number (k → × 1,000, m → × 1,000,000)
+       - must be a whole number, 0 < quantity ≤ 999,999,999
      - instrument → uppercase
+     - price → must be > 0 (no upper limit)
      → Add the trade to the table and update the valid / invalid count.
-  4. If invalid → show: "Invalid message. It was sent to AI analysis."
+  4. If invalid → show the reason + "It was sent to AI analysis."
+  
 - **Components:**
   - Message input box (input)
   - Table (output): side, quantity, instrument, price
