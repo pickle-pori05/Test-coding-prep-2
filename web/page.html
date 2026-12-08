@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Trader Chat Parser</title>
+  <link rel="stylesheet" href="page.css">
+</head>
+<body>
+  <h1>Trader Chat Parser</h1>
+
+  <!-- Input: one message per line -->
+  <section>
+    <h2>Messages</h2>
+    <label for="messages">One message per line</label>
+    <textarea id="messages" rows="6">Buy 10m EURUSD @ 1.0850
+sell 5k AAPL at 190.2
+BUY 2.5m GBPUSD @1.2710
+Sell 300 TSLA at 245
+hello how are you
+buy EURUSD @ 1.08</textarea>
+    <button id="parseButton">Parse</button>
+
+    <!-- Result messages (success / errors) -->
+    <ul id="results"></ul>
+  </section>
+
+  <!-- Output: table + summary -->
+  <section>
+    <h2>Trades</h2>
+    <p id="summary" class="summary"></p>
+    <table>
+      <thead>
+        <tr><th>Side</th><th>Quantity</th><th>Instrument</th><th>Price</th></tr>
+      </thead>
+      <tbody id="table"></tbody>
+    </table>
+  </section>
+
+  <script src="page.js"></script>
+</body>
+</html>

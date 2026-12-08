@@ -1,4 +1,3 @@
-package src;
 import java.math.BigDecimal;
 
 // One parsed trade (README: Design → Data)

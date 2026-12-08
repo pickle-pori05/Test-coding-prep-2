@@ -1,4 +1,3 @@
-package src;
 import java.math.BigDecimal;
 
 // Main logic (README: Design → Logic)
