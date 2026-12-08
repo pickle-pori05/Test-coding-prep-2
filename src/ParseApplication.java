@@ -1,41 +1,62 @@
+import com.sun.net.httpserver.HttpServer;
+
+import java.io.IOException;
+import java.net.InetSocketAddress;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Scanner;
+import java.util.Map;
 
-// Controller: read messages from the command line, call ParseService, show the table.
-// Type a message and press Enter. Type "exit" to quit.
+// Start the app here (Run ▶). Then open http://localhost:8080
+// Controller: each route reads the input, calls ParseService, returns JSON.
+// All parsing rules stay in ParseService.
 public class ParseApplication {
-    public static void main(String[] args) {
-        ParseService service = new ParseService();
-        List<Trade> trades = new ArrayList<>();
-        int invalid = 0;
+    private static final ParseService service = new ParseService();
+    private static final List<Trade> trades = new ArrayList<>();   // stored in memory
+    private static int invalidCount = 0;
 
-        Scanner scanner = new Scanner(System.in);
-        System.out.println("Type a trade message (or 'exit'):");
+    public static void main(String[] args) throws IOException {
+        HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
 
-        while (scanner.hasNextLine()) {
-            String message = scanner.nextLine();
-            if (message.equalsIgnoreCase("exit")) break;
+        // Screen: page.html, page.css, page.js from the web/ folder
+        server.createContext("/", HttpHelper::sendStaticFile);
 
+        // API 1: parse one message
+        server.createContext("/api/parse", ex -> {
+            Map<String, String> p = HttpHelper.readParams(ex);
+            String message = p.get("message");
             try {
-                trades.add(service.parse(message));
-                System.out.println("✅ Parsed.");
+                Trade t = service.parse(message);
+                trades.add(t);
+                HttpHelper.sendJson(ex, "{\"ok\":true}");
             } catch (IllegalArgumentException e) {
-                // 4. If invalid → show the reason + sent to AI analysis
-                invalid++;
-                System.out.println("❌ " + e.getMessage() + " It was sent to AI analysis.");
+                invalidCount++;
+                HttpHelper.sendJson(ex, "{\"ok\":false,\"error\":\""
+                        + HttpHelper.escape(e.getMessage()) + " It was sent to AI analysis.\"}");
             }
-            printTable(trades, invalid);
-        }
+        });
+
+        // API 2: get the table + summary
+        server.createContext("/api/trades", ex -> HttpHelper.sendJson(ex, toJson()));
+
+        server.start();
+        System.out.println("Open http://localhost:8080 in your browser");
     }
 
-    // Output: table of valid trades + summary (valid / invalid)
-    private static void printTable(List<Trade> trades, int invalid) {
-        System.out.println("SIDE |      QUANTITY | INSTR    | PRICE");
-        for (Trade t : trades) {
-            System.out.println(t);
+    // {"valid":4,"invalid":2,"trades":[{"side":"BUY","quantity":10000000,"instrument":"EURUSD","price":"1.0850"}, ...]}
+    private static String toJson() {
+        StringBuilder json = new StringBuilder();
+        json.append("{\"valid\":").append(trades.size())
+            .append(",\"invalid\":").append(invalidCount)
+            .append(",\"trades\":[");
+        for (int i = 0; i < trades.size(); i++) {
+            Trade t = trades.get(i);
+            if (i > 0) json.append(",");
+            json.append("{\"side\":\"").append(t.getSide())
+                .append("\",\"quantity\":").append(t.getQuantity())
+                .append(",\"instrument\":\"").append(t.getInstrument())
+                .append("\",\"price\":\"").append(t.getPrice().toPlainString())
+                .append("\"}");
         }
-        System.out.println("Valid: " + trades.size() + " / Invalid: " + invalid);
-        System.out.println();
+        return json.append("]}").toString();
     }
 }
