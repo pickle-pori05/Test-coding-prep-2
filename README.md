@@ -89,8 +89,20 @@ buy EURUSD @ 1.08
 | T24 | Error | Random text | `hello how are you` | Error: format | |
 
 
-## 5. How to run / How to test
+### How to run
+1. Open the project folder in VS Code.
+2. Open `src/ParseApplication.java` and click **Run** above `main`.
+3. Open http://localhost:8080 in your browser.
+4. Type messages (one per line) and click **Parse**.
 
-## 6. Build log (AI + my changes)
+If you see "Address already in use", stop the old server first:
 
-## 7. Not done / Next steps
+```bash
+lsof -ti :8080 | xargs kill
+```
+
+### How to test
+1. Open the Testing panel (flask icon) in VS Code.
+2. Click **Run All Tests**.
+3. All 24 tests (T01–T24) should pass. Each test name matches an ID in "4. Test cases"
+
